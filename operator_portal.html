@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buses of Gabtoli Zone (BGZ) - User Portal</title>
+<style>
+  :root {
+    --brand-green: #00a651;
+    --brand-green-dark: #007d3c;
+    --brand-mint: #e8f8ef;
+    --brand-mint-border: #b7ebd0;
+    --brand-orange: #f57c00;
+    --bg-page: #f4f6f8;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-soft: #e5e7eb;
+    --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg-page); color: var(--text-main); line-height: 1.5; min-height: 100vh; }
+
+  /* Top Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg-card); border-bottom: 1px solid var(--border-soft);
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--brand-green), var(--brand-green-dark));
+    color: #fff; font-weight: 800; font-size: 15px; padding: 6px 10px; border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+  .brand-title { font-size: 16px; font-weight: 800; color: #111827; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    border: 1px solid var(--border-soft); background: #fff; color: var(--text-main);
+    padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; position: relative;
+  }
+  .icon-btn:hover { background: #f9fafb; border-color: #d1d5db; }
+  .badge-count {
+    background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+    padding: 1px 6px; border-radius: 999px;
+  }
+  .hamburger-btn {
+    width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--border-soft);
+    background: #fff; font-size: 20px; font-weight: 700; cursor: pointer; color: #111827;
+  }
+
+  /* Drawer Menu */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(17,24,39,0.45); z-index: 90; display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed; top: 0; right: -300px; width: 290px; max-width: 85vw; height: 100vh;
+    background: #fff; z-index: 100; transition: right 0.25s ease; padding: 20px 16px;
+    box-shadow: -8px 0 28px rgba(0,0,0,0.14); display: flex; flex-direction: column; gap: 10px;
+  }
+  .drawer.open { right: 0; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+  .drawer-item {
+    width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid transparent; background: #f9fafb; font-size: 14px; font-weight: 700;
+    color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .drawer-item:hover, .drawer-item.active { background: var(--brand-mint); border-color: var(--brand-mint-border); color: var(--brand-green-dark); }
+
+  /* Container & Section Headers */
+  .container { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; }
+  .section-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin: 18px 0 12px;
+  }
+  .section-title { font-size: 18px; font-weight: 800; color: #111827; }
+  .section-pill {
+    font-size: 12px; font-weight: 700; color: var(--brand-green-dark);
+    background: var(--brand-mint); border: 1px solid var(--brand-mint-border); padding: 4px 10px; border-radius: 999px;
+  }
+
+  /* Shohoz-inspired Event Grid */
+  .event-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px;
+  }
+  .trip-card {
+    background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: 14px;
+    padding: 16px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .trip-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,23,42,0.09); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .operator-name { font-size: 17px; font-weight: 800; color: #111827; }
+  .coach-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+  .route-text { font-size: 12px; color: #374151; margin-top: 4px; }
+
+  .timeline-box {
+    background: #f9fafb; border: 1px solid #eef0f3; border-radius: 10px; padding: 10px 12px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center;
+  }
+  .time-val { font-size: 14px; font-weight: 800; color: #111827; }
+  .date-val { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .place-val { font-size: 12px; font-weight: 700; color: #374151; }
+  .duration-line { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .dur-text { font-size: 11px; font-weight: 700; color: var(--brand-orange); }
+  .line-bar { width: 64px; height: 2px; background: var(--brand-orange); position: relative; border-radius: 2px; }
+  .line-bar::after {
+    content: ""; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--brand-orange);
+  }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mint-chip {
+    background: var(--brand-mint); color: var(--brand-green-dark); border: 1px solid var(--brand-mint-border);
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; border-top: 1px dashed #e5e7eb; margin-top: auto;
+  }
+  .price-tag { font-size: 20px; font-weight: 900; color: #111827; }
+  .seat-left { font-size: 12px; font-weight: 700; color: var(--brand-green-dark); text-align: right; }
+  .btn-book {
+    background: var(--brand-green); color: #fff; border: none; padding: 10px 16px;
+    border-radius: 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .btn-book:hover { background: var(--brand-green-dark); }
+
+  /* Modal / Booking Sheet */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(17,24,39,0.55); z-index: 120;
+    display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff; width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+    border-radius: 16px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); margin-bottom: 16px;
+  }
+  .close-btn {
+    background: #f3f4f6; border: none; width: 34px; height: 34px; border-radius: 8px;
+    font-size: 18px; font-weight: 800; cursor: pointer; color: #374151;
+  }
+
+  /* 2+2 40-Seat Map */
+  .bus-shell {
+    background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+  }
+  .driver-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #4b5563; }
+  .seat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+  .aisle-cell { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9ca3af; font-weight: 700; }
+  .seat-btn {
+    padding: 8px 4px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #fff;
+    font-size: 12px; font-weight: 800; color: #1f2937; cursor: pointer; text-align: center;
+  }
+  .seat-btn.selected { background: var(--brand-green); border-color: var(--brand-green-dark); color: #fff; }
+  .seat-btn.booked { background: #fee2e2; border-color: #fca5a5; color: #991b1b; cursor: not-allowed; text-decoration: line-through; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; font-size: 12px; font-weight: 600; }
+  .leg-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+
+  /* Form & Payment Boxes */
+  .form-group { margin-bottom: 12px; }
+  .form-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1f2937; }
+  .form-input, .form-select {
+    width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 9px;
+    font-size: 14px; background: #fff; color: #111827;
+  }
+  .counter-info-box {
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px;
+    font-size: 13px; color: #14532d; margin-bottom: 12px; font-weight: 600;
+  }
+  .method-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+  .method-btn {
+    padding: 10px; border-radius: 10px; border: 1.5px solid #d1d5db; background: #fff;
+    font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .method-btn.active.bkash { border-color: #e2136e; background: #fdf2f8; color: #be185d; }
+  .method-btn.active.nagad { border-color: #f97316; background: #fff7ed; color: #c2410c; }
+  .payment-guide-box {
+    background: #fefce8; border: 1px solid #fde047; border-radius: 12px; padding: 12px 14px;
+    margin-bottom: 12px; font-size: 13px; color: #1f2937;
+  }
+  .number-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .copy-num-btn {
+    background: #111827; color: #fff; border: none; padding: 6px 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .copy-num-btn:hover { background: var(--brand-green-dark); }
+
+  .btn-primary {
+    width: 100%; background: var(--brand-green); color: #fff; border: none; padding: 12px;
+    border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px;
+  }
+  .btn-primary:hover { background: var(--brand-green-dark); }
+  .btn-secondary {
+    background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; padding: 9px 14px;
+    border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Mailbox / Ticket Card */
+  .mailbox-card {
+    background: #fff; border: 1px solid var(--border-soft); border-radius: 14px; padding: 16px;
+    margin-bottom: 14px; box-shadow: var(--shadow-card);
+  }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-approved { background: #dcfce7; color: #166534; }
+  .status-rejected { background: #fee2e2; color: #991b1b; }
+
+  .ticket-box {
+    border: 2px solid var(--brand-green); background: #fafffc; border-radius: 12px;
+    padding: 14px; margin-top: 12px;
+  }
+  .ticket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; font-size: 13px; margin-top: 8px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 200; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+
+  @media print {
+    body * { visibility: hidden; }
+    .printable-area, .printable-area * { visibility: visible; }
+    .printable-area { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand-wrap" onclick="switchView('home')">
+    <div class="brand-badge">BGZ</div>
+    <div>
+      <div class="brand-title">Buses of Gabtoli Zone</div>
+      <div class="brand-sub">অফিশিয়াল ট্যুর ও ইভেন্ট পোর্টাল</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="switchView('mailbox')">
+      মেইল বক্স <span class="badge-count" id="mailboxCount">0</span>
+    </button>
+    <button class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="মেনু">☰</button>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="navDrawer">
+  <div class="drawer-head">
+    <strong>BGZ মেনু</strong>
+    <button class="close-btn" onclick="toggleDrawer(false)">✕</button>
+  </div>
+  <button class="drawer-item active" id="nav-home" onclick="switchView('home')">হোম (ট্যুর ও টি-শার্ট)</button>
+  <button class="drawer-item" id="nav-mailbox" onclick="switchView('mailbox')">
+    <span>মেইল বক্স / নোটিশ বক্স</span>
+    <span class="badge-count" id="drawerBadge">0</span>
+  </button>
+  <button class="drawer-item" id="nav-contact" onclick="switchView('contact')">কন্টাক্ট আস</button>
+</aside>
+
+<main class="container">
+  <!-- HOME VIEW -->
+  <section id="view-home">
+    <div class="section-bar">
+      <h1 class="section-title">আসন্ন ট্যুর ইভেন্টসমূহ</h1>
+      <span class="section-pill">২×২ ৪০-সিট বুকিং</span>
+    </div>
+    <div class="event-grid" id="tourGrid"></div>
+
+    <div class="section-bar" style="margin-top:28px;">
+      <h2 class="section-title">BGZ টি-শার্ট ও মার্চেন্ডাইজ</h2>
+      <span class="section-pill">সাইজ ও পরিমাণ অনুযায়ী</span>
+    </div>
+    <div class="event-grid" id="tshirtGrid"></div>
+  </section>
+
+  <!-- MAILBOX VIEW -->
+  <section id="view-mailbox" style="display:none;">
+    <div class="section-bar">
+      <h2 class="section-title">মেইল বক্স ও ই-টিকিট নোটিশ</h2>
+      <button class="btn-secondary" onclick="switchView('home')">← হোমে ফিরুন</button>
+    </div>
+    <div id="mailboxList"></div>
+  </section>
+
+  <!-- CONTACT VIEW -->
+  <section id="view-contact" style="display:none;">
+    <div class="section-bar">
+      <h2 class="section-title">কন্টাক্ট আস</h2>
+      <button class="btn-secondary" onclick="switchView('home')">← হোমে ফিরুন</button>
+    </div>
+    <div class="mailbox-card">
+      <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">Buses of Gabtoli Zone (BGZ)</h3>
+      <p style="font-size:14px; color:#374151; margin-bottom:10px;">
+        ট্যুর বুকিং, টি-শার্ট অর্ডার বা যেকোনো প্রয়োজনে সরাসরি যোগাযোগ করুন:
+      </p>
+      <p style="font-size:15px; font-weight:800; color:var(--brand-green-dark); margin-bottom:12px;">
+        হেল্পলাইন নম্বর: 01903325269
+      </p>
+      <button class="copy-num-btn" onclick="copyText('01903325269')">নম্বর কপি করুন (01903325269)</button>
+    </div>
+  </section>
+</main>
+
+<!-- BOOKING MODAL -->
+<div class="modal-backdrop" id="bookingModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle" style="font-size:18px; font-weight:800;">বুকিং ফর্ম</h3>
+        <div id="modalSubtitle" style="font-size:12px; color:var(--text-muted);"></div>
+      </div>
+      <button class="close-btn" onclick="closeBookingModal()">✕</button>
+    </div>
+
+    <form id="bookingForm" onsubmit="submitBookingRequest(event)">
+      <div id="seatSection" style="display:none;">
+        <label class="form-label">সিট নির্বাচন করুন (২×২ ৪০-সিট লেআউট) *</label>
+        <div class="bus-shell">
+          <div class="driver-row">
+            <span>ড্রাইভার সিট</span>
+            <span>এন্ট্রি দরজা</span>
+          </div>
+          <div class="seat-grid" id="seatGrid"></div>
+          <div class="legend-row">
+            <span><i class="leg-dot" style="background:#fff; border:1.5px solid #cbd5e1;"></i>খালি</span>
+            <span><i class="leg-dot" style="background:var(--brand-green);"></i>নির্বাচিত</span>
+            <span><i class="leg-dot" style="background:#fee2e2; border:1px solid #fca5a5;"></i>বুকড</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="tshirtSection" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="tshirtSize">টি-শার্ট সাইজ *</label>
+          <select id="tshirtSize" class="form-select" onchange="updateTotalAmount()">
+            <option value="M">M</option>
+            <option value="L" selected>L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tshirtQty">পরিমাণ (পিস) *</label>
+          <input type="number" id="tshirtQty" class="form-input" min="1" max="20" value="1" oninput="updateTotalAmount()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="passengerName">যাত্রীর / ক্রেতার পূর্ণ নাম *</label>
+        <input type="text" id="passengerName" class="form-input" required placeholder="আপনার নাম লিখুন">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="passengerPhone">মোবাইল নম্বর *</label>
+        <input type="tel" id="passengerPhone" class="form-input" required placeholder="01XXXXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="counterSelect">কাউন্টার নির্বাচন করুন *</label>
+        <select id="counterSelect" class="form-select" onchange="onCounterOrMethodChange()"></select>
+      </div>
+
+      <div class="counter-info-box" id="selectedCounterBox">
+        নির্বাচিত কাউন্টার তথ্য লোড হচ্ছে...
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">পেমেন্ট মেথড নির্বাচন করুন *</label>
+        <div class="method-tabs" id="methodTabs"></div>
+      </div>
+
+      <div class="payment-guide-box" id="paymentGuideBox"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="senderNumber">যে নম্বর থেকে টাকা পাঠিয়েছেন *</label>
+        <input type="tel" id="senderNumber" class="form-input" required placeholder="01XXXXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="trxId">TrxID (ট্রানজেকশন আইডি) *</label>
+        <input type="text" id="trxId" class="form-input" required placeholder="যেমন: 9A8B7C6D5E">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label" for="paidAmount">পাঠানো টাকার পরিমাণ (৳) *</label>
+          <input type="number" id="paidAmount" class="form-input" required min="1" placeholder="টাকার পরিমাণ">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lastTwoDigit">লাস্ট ২ ডিজিট *</label>
+          <input type="text" id="lastTwoDigit" class="form-input" required maxlength="2" pattern="[0-9]{2}" placeholder="যেমন: 48">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">বুকিং রিকোয়েস্ট পাঠান</button>
+    </form>
+  </div>
+</div>
+
+<!-- SLIP / TICKET MODAL -->
+<div class="modal-backdrop" id="slipModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="slipModalTitle" style="font-size:18px; font-weight:800;">বুকিং স্লিপ / টিকিট</h3>
+      <button class="close-btn" onclick="closeSlipModal()">✕</button>
+    </div>
+    <div id="slipContent" class="printable-area"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+      <button class="btn-primary" style="flex:1; margin-top:0;" onclick="downloadSlipPng()">PNG ডাউনলোড</button>
+      <button class="btn-secondary" style="flex:1;" onclick="window.print()">PDF / Print</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+const CENTRAL_KEY = 'bgz_central_state_v1';
+const USER_KEY = 'BGZ_USER_PORTAL_DATA_V1';
+
+const DEFAULT_COUNTERS = [
+  { id: 'gabtoli', name: 'Gabtoli Main Counter', phone: '01711001122', bkashEnabled: true, bkashNumbers: ['01711001122', '01811001123'], nagadEnabled: true, nagadNumbers: ['01711001124'] },
+  { id: 'tongi', name: 'Tongi Station Road Counter', phone: '01819550122', bkashEnabled: true, bkashNumbers: ['01819550122'], nagadEnabled: true, nagadNumbers: ['01819550123'] },
+  { id: 'sayedabad', name: 'Sayedabad Counter', phone: '01911223344', bkashEnabled: true, bkashNumbers: ['01911223344'], nagadEnabled: false, nagadNumbers: [] },
+  { id: 'uttara', name: 'Uttara Housebuilding Counter', phone: '01611445566', bkashEnabled: false, bkashNumbers: [], nagadEnabled: true, nagadNumbers: ['01611445566'] }
+];
+
+const DEFAULT_TOURS = [
+  {
+    id: 'tour-coxs-2026',
+    type: 'tour',
+    operator: 'BGZ Special Tour Coach',
+    coachInfo: 'Hino 1J AC Executive • ৪০ সিট (২+২)',
+    route: 'Gabtoli → Tongi → Sayedabad → Cox\'s Bazar',
+    departTime: '10:30 PM',
+    departDate: 'Thu, 31 Dec 2026',
+    arriveTime: '09:30 AM',
+    arriveDate: 'Fri, 01 Jan 2027',
+    duration: '11h 00m',
+    fromPlace: 'Gabtoli, Dhaka',
+    toPlace: 'Cox\'s Bazar',
+    price: 1650,
+    totalSeats: 40,
+    chips: ['2+2 AC Coach', 'Counter Verify', 'E-Ticket PDF/PNG']
+  },
+  {
+    id: 'tour-sylhet-2026',
+    type: 'tour',
+    operator: 'Gabtoli Zone Express',
+    coachInfo: 'Non-AC Chair Coach • ৪০ সিট (২+২)',
+    route: 'Gabtoli → Uttara → Sreemangal → Sylhet',
+    departTime: '08:15 AM',
+    departDate: 'Fri, 18 Dec 2026',
+    arriveTime: '02:00 PM',
+    arriveDate: 'Fri, 18 Dec 2026',
+    duration: '5h 45m',
+    fromPlace: 'Gabtoli, Dhaka',
+    toPlace: 'Sylhet',
+    price: 850,
+    totalSeats: 40,
+    chips: ['Morning Trip', 'Instant Slip', 'Verified Counter']
+  }
+];
+
+const DEFAULT_TSHIRTS = [
+  {
+    id: 'tshirt-bgz-2026',
+    type: 'tshirt',
+    title: 'BGZ Official Bus Enthusiast Jersey Tee',
+    subtitle: '100% Combed Cotton • 180 GSM • Minimalist Print',
+    price: 450,
+    stock: 60,
+    chips: ['M / L / XL / XXL', 'Soft Fabric', 'Counter Pickup']
+  },
+  {
+    id: 'tshirt-gabtoli-tour',
+    type: 'tshirt',
+    title: 'Gabtoli Zone Tour Edition Polo / Tee',
+    subtitle: 'Breathable Mesh Knit • Limited Batch',
+    price: 550,
+    stock: 40,
+    chips: ['Tour Special', 'Clean Fit', 'Instant Slip']
+  }
+];
+
+function safeParse(raw, fallback) {
+  try {
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function loadState() {
+  const central = safeParse(localStorage.getItem(CENTRAL_KEY), {});
+  const userData = safeParse(localStorage.getItem(USER_KEY), {});
+
+  const counters = Array.isArray(central.counters) && central.counters.length > 0
+    ? central.counters
+    : DEFAULT_COUNTERS;
+
+  const tours = Array.isArray(central.tours) && central.tours.length > 0
+    ? central.tours
+    : DEFAULT_TOURS;
+
+  const tshirts = Array.isArray(central.tshirts) && central.tshirts.length > 0
+    ? central.tshirts
+    : DEFAULT_TSHIRTS;
+
+  const operatorBookings = Array.isArray(central.bookings) ? central.bookings : [];
+  const localBookings = Array.isArray(userData.bookings) ? userData.bookings : [];
+
+  const mergedMap = new Map();
+  [...localBookings, ...operatorBookings].forEach(b => {
+    if (b && b.id) mergedMap.set(b.id, b);
+  });
+
+  return {
+    counters,
+    tours,
+    tshirts,
+    bookings: Array.from(mergedMap.values())
+  };
+}
+
+function saveBookingToBothStores(booking) {
+  const central = safeParse(localStorage.getItem(CENTRAL_KEY), {});
+  const userData = safeParse(localStorage.getItem(USER_KEY), {});
+
+  const cList = Array.isArray(central.bookings) ? central.bookings.filter(x => x.id !== booking.id) : [];
+  cList.unshift(booking);
+  central.bookings = cList;
+  if (!Array.isArray(central.counters) || central.counters.length === 0) {
+    central.counters = DEFAULT_COUNTERS;
+  }
+
+  const uList = Array.isArray(userData.bookings) ? userData.bookings.filter(x => x.id !== booking.id) : [];
+  uList.unshift(booking);
+  userData.bookings = uList;
+
+  localStorage.setItem(CENTRAL_KEY, JSON.stringify(central));
+  localStorage.setItem(USER_KEY, JSON.stringify(userData));
+}
+
+let state = loadState();
+let activeEvent = null;
+let selectedSeats = [];
+let selectedMethod = 'bKash';
+let currentSlipBooking = null;
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.add('show');
+  setTimeout(() => box.classList.remove('show'), 2400);
+}
+
+function copyText(txt) {
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('কপি হয়েছে: ' + txt)).catch(() => showToast('নম্বর: ' + txt));
+  } else {
+    showToast('নম্বর: ' + txt);
+  }
+}
+
+function toggleDrawer(open) {
+  document.getElementById('drawerBackdrop').classList.toggle('open', open);
+  document.getElementById('navDrawer').classList.toggle('open', open);
+}
+
+function switchView(view) {
+  state = loadState();
+  toggleDrawer(false);
+  document.getElementById('view-home').style.display = view === 'home' ? 'block' : 'none';
+  document.getElementById('view-mailbox').style.display = view === 'mailbox' ? 'block' : 'none';
+  document.getElementById('view-contact').style.display = view === 'contact' ? 'block' : 'none';
+
+  ['home', 'mailbox', 'contact'].forEach(k => {
+    const el = document.getElementById('nav-' + k);
+    if (el) el.classList.toggle('active', k === view);
+  });
+
+  if (view === 'mailbox') renderMailbox();
+  updateBadges();
+}
+
+function getBookedSeatsForTour(tourId) {
+  const taken = new Set();
+  state.bookings.forEach(b => {
+    if (b.eventId === tourId && b.status !== 'rejected' && Array.isArray(b.seats)) {
+      b.seats.forEach(s => taken.add(s));
+    }
+  });
+  return taken;
+}
+
+function updateBadges() {
+  state = loadState();
+  const count = state.bookings.length;
+  document.getElementById('mailboxCount').textContent = count;
+  document.getElementById('drawerBadge').textContent = count;
+}
+
+function renderHome() {
+  state = loadState();
+  const tourGrid = document.getElementById('tourGrid');
+  tourGrid.innerHTML = '';
+
+  state.tours.forEach(tour => {
+    const taken = getBookedSeatsForTour(tour.id);
+    const total = tour.totalSeats || 40;
+    const avail = Math.max(0, total - taken.size);
+
+    const card = document.createElement('div');
+    card.className = 'trip-card';
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="operator-name">${tour.operator}</div>
+          <div class="coach-meta">${tour.coachInfo || '২+২ ৪০ সিট'}</div>
+          <div class="route-text"><strong>রুট:</strong> ${tour.route || ''}</div>
+        </div>
+      </div>
+      <div class="timeline-box">
+        <div>
+          <div class="time-val">${tour.departTime || '10:00 PM'}</div>
+          <div class="date-val">${tour.departDate || ''}</div>
+          <div class="place-val">${tour.fromPlace || 'Gabtoli'}</div>
+        </div>
+        <div class="duration-line">
+          <span class="dur-text">${tour.duration || 'Tour'}</span>
+          <div class="line-bar"></div>
+        </div>
+        <div>
+          <div class="time-val">${tour.arriveTime || '08:00 AM'}</div>
+          <div class="date-val">${tour.arriveDate || ''}</div>
+          <div class="place-val">${tour.toPlace || 'Destination'}</div>
+        </div>
+      </div>
+      <div class="chip-row">
+        ${(tour.chips || []).map(c => `<span class="mint-chip">${c}</span>`).join('')}
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="price-tag">৳${Number(tour.price || 0)}</div>
+          <div class="seat-left">${avail} সিট খালি</div>
+        </div>
+        <button class="btn-book" onclick="openBookingModal('${tour.id}', 'tour')">বুক টিকিট</button>
+      </div>
+    `;
+    tourGrid.appendChild(card);
+  });
+
+  const tshirtGrid = document.getElementById('tshirtGrid');
+  tshirtGrid.innerHTML = '';
+
+  state.tshirts.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'trip-card';
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="operator-name">${item.title}</div>
+          <div class="coach-meta">${item.subtitle || 'BGZ Merchandise'}</div>
+        </div>
+      </div>
+      <div class="chip-row">
+        ${(item.chips || []).map(c => `<span class="mint-chip">${c}</span>`).join('')}
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="price-tag">৳${Number(item.price || 0)}</div>
+          <div class="seat-left">স্টকে আছে</div>
+        </div>
+        <button class="btn-book" onclick="openBookingModal('${item.id}', 'tshirt')">অর্ডার করুন</button>
+      </div>
+    `;
+    tshirtGrid.appendChild(card);
+  });
+
+  updateBadges();
+}
+
+function buildSeatGrid(tourId) {
+  const grid = document.getElementById('seatGrid');
+  grid.innerHTML = '';
+  selectedSeats = [];
+  const bookedSet = getBookedSeatsForTour(tourId);
+  const rows = ['A','B','C','D','E','F','G','H','I','J'];
+
+  rows.forEach(r => {
+    const left1 = r + '1';
+    const left2 = r + '2';
+    const right1 = r + '3';
+    const right2 = r + '4';
+
+    [left1, left2].forEach(code => grid.appendChild(createSeatBtn(code, bookedSet.has(code))));
+    const aisle = document.createElement('div');
+    aisle.className = 'aisle-cell';
+    aisle.textContent = '|';
+    grid.appendChild(aisle);
+    [right1, right2].forEach(code => grid.appendChild(createSeatBtn(code, bookedSet.has(code))));
+  });
+}
+
+function createSeatBtn(code, isBooked) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'seat-btn' + (isBooked ? ' booked' : '');
+  btn.textContent = code;
+  btn.disabled = isBooked;
+  if (!isBooked) {
+    btn.onclick = () => {
+      if (selectedSeats.includes(code)) {
+        selectedSeats = selectedSeats.filter(x => x !== code);
+        btn.classList.remove('selected');
+      } else {
+        selectedSeats.push(code);
+        btn.classList.add('selected');
+      }
+      updateTotalAmount();
+    };
+  }
+  return btn;
+}
+
+function openBookingModal(eventId, type) {
+  state = loadState();
+  const list = type === 'tour' ? state.tours : state.tshirts;
+  activeEvent = list.find(x => x.id === eventId);
+  if (!activeEvent) return;
+
+  document.getElementById('bookingForm').reset();
+  document.getElementById('modalTitle').textContent = type === 'tour' ? activeEvent.operator : activeEvent.title;
+  document.getElementById('modalSubtitle').textContent = type === 'tour'
+    ? `${activeEvent.route || ''} • ৳${activeEvent.price}/সিট`
+    : `${activeEvent.subtitle || ''} • ৳${activeEvent.price}/পিস`;
+
+  document.getElementById('seatSection').style.display = type === 'tour' ? 'block' : 'none';
+  document.getElementById('tshirtSection').style.display = type === 'tshirt' ? 'block' : 'none';
+
+  if (type === 'tour') {
+    buildSeatGrid(activeEvent.id);
+  } else {
+    selectedSeats = [];
+  }
+
+  const counterSelect = document.getElementById('counterSelect');
+  counterSelect.innerHTML = '';
+  state.counters.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.name} (${c.phone || 'নম্বর নেই'})`;
+    counterSelect.appendChild(opt);
+  });
+
+  onCounterOrMethodChange();
+  updateTotalAmount();
+  document.getElementById('bookingModal').classList.add('open');
+}
+
+function closeBookingModal() {
+  document.getElementById('bookingModal').classList.remove('open');
+}
+
+function getSelectedCounter() {
+  const id = document.getElementById('counterSelect').value;
+  return state.counters.find(c => c.id === id) || state.counters[0];
+}
+
+function onCounterOrMethodChange() {
+  state = loadState();
+  const counter = getSelectedCounter();
+  if (!counter) return;
+
+  document.getElementById('selectedCounterBox').innerHTML = `
+    নির্বাচিত কাউন্টার: <strong>${counter.name}</strong><br>
+    কাউন্টার নম্বর: <strong>${counter.phone || 'নির্ধারিত নেই'}</strong>
+  `;
+
+  const bkashOn = Boolean(counter.bkashEnabled);
+  const nagadOn = Boolean(counter.nagadEnabled);
+  const bkashNums = (Array.isArray(counter.bkashNumbers) ? counter.bkashNumbers : []).slice(0, 2);
+  const nagadNums = (Array.isArray(counter.nagadNumbers) ? counter.nagadNumbers : []).slice(0, 2);
+
+  if (selectedMethod === 'bKash' && !bkashOn && nagadOn) selectedMethod = 'Nagad';
+  if (selectedMethod === 'Nagad' && !nagadOn && bkashOn) selectedMethod = 'bKash';
+
+  const tabs = document.getElementById('methodTabs');
+  tabs.innerHTML = '';
+
+  if (bkashOn) {
+    const bBtn = document.createElement('button');
+    bBtn.type = 'button';
+    bBtn.className = 'method-btn bkash' + (selectedMethod === 'bKash' ? ' active' : '');
+    bBtn.textContent = 'বিকাশ (bKash)';
+    bBtn.onclick = () => { selectedMethod = 'bKash'; onCounterOrMethodChange(); };
+    tabs.appendChild(bBtn);
+  }
+
+  if (nagadOn) {
+    const nBtn = document.createElement('button');
+    nBtn.type = 'button';
+    nBtn.className = 'method-btn nagad' + (selectedMethod === 'Nagad' ? ' active' : '');
+    nBtn.textContent = 'নগদ (Nagad)';
+    nBtn.onclick = () => { selectedMethod = 'Nagad'; onCounterOrMethodChange(); };
+    tabs.appendChild(nBtn);
+  }
+
+  const guide = document.getElementById('paymentGuideBox');
+  if (!bkashOn && !nagadOn) {
+    guide.innerHTML = `
+      <strong style="color:#b91c1c;">এই কাউন্টারে বর্তমানে বিকাশ বা নগদ পেমেন্ট বন্ধ আছে।</strong><br>
+      সরাসরি কাউন্টার নম্বরে (<strong>${counter.phone || 'নির্ধারিত নেই'}</strong>) যোগাযোগ করুন।
+    `;
+    return;
+  }
+
+  const activeNums = selectedMethod === 'Nagad' ? nagadNums : bkashNums;
+  const methodLabel = selectedMethod === 'Nagad' ? 'নগদ (Nagad)' : 'বিকাশ (bKash)';
+
+  guide.innerHTML = `
+    <div><strong>${methodLabel} টাকা পাঠানোর নম্বর (${counter.name}):</strong></div>
+    ${activeNums.length > 0 ? `
+      <div class="number-chip-list">
+        ${activeNums.map(num => `<button type="button" class="copy-num-btn" onclick="copyText('${num}')">${num} (কপি)</button>`).join('')}
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:#374151;">
+        উপরের ${methodLabel} নম্বরে টাকা পাঠিয়ে প্রেরক নম্বর, TrxID, টাকার পরিমাণ ও লাস্ট ২ ডিজিট দিন। বুকিং রিকোয়েস্ট শুধুমাত্র <strong>${counter.name}</strong> কাউন্টারে যাবে।
+      </div>
+    ` : `
+      <div style="margin-top:6px; color:#b91c1c; font-weight:700;">
+        এই কাউন্টারে ${methodLabel} এর কোনো নম্বর সেট করা হয়নি।
+      </div>
+    `}
+  `;
+}
+
+function updateTotalAmount() {
+  if (!activeEvent) return;
+  let total = 0;
+  if (activeEvent.type === 'tour') {
+    total = selectedSeats.length * Number(activeEvent.price || 0);
+  } else {
+    const qty = Math.max(1, Number(document.getElementById('tshirtQty').value || 1));
+    total = qty * Number(activeEvent.price || 0);
+  }
+  const paidInput = document.getElementById('paidAmount');
+  if (total > 0) paidInput.value = total;
+}
+
+function submitBookingRequest(e) {
+  e.preventDefault();
+  if (!activeEvent) return;
+
+  if (activeEvent.type === 'tour' && selectedSeats.length === 0) {
+    showToast('অনুগ্রহ করে অন্তত ১টি সিট সিলেক্ট করুন');
+    return;
+  }
+
+  const counter = getSelectedCounter();
+  const passengerName = document.getElementById('passengerName').value.trim();
+  const passengerPhone = document.getElementById('passengerPhone').value.trim();
+  const senderNumber = document.getElementById('senderNumber').value.trim();
+  const trxId = document.getElementById('trxId').value.trim();
+  const paidAmount = Number(document.getElementById('paidAmount').value || 0);
+  const lastTwoDigit = document.getElementById('lastTwoDigit').value.trim();
+
+  const tshirtSize = activeEvent.type === 'tshirt' ? document.getElementById('tshirtSize').value : '';
+  const tshirtQty = activeEvent.type === 'tshirt' ? Math.max(1, Number(document.getElementById('tshirtQty').value || 1)) : 0;
+
+  const booking = {
+    id: 'BGZ-' + Date.now().toString().slice(-6),
+    eventId: activeEvent.id,
+    eventType: activeEvent.type,
+    eventTitle: activeEvent.type === 'tour' ? activeEvent.operator : activeEvent.title,
+    route: activeEvent.route || activeEvent.subtitle || '',
+    seats: [...selectedSeats],
+    tshirtSize,
+    tshirtQty,
+    passengerName,
+    passengerPhone,
+    counterId: counter.id,
+    counterName: counter.name,
+    counterPhone: counter.phone || '',
+    paymentMethod: selectedMethod,
+    senderNumber,
+    trxId,
+    amount: paidAmount,
+    lastTwoDigit,
+    status: 'pending',
+    createdAt: new Date().toLocaleString('bn-BD'),
+    issuedDate: '',
+    issuedBy: ''
+  };
+
+  saveBookingToBothStores(booking);
+  closeBookingModal();
+  renderHome();
+  showToast('বুকিং রিকোয়েস্ট ' + counter.name + '-এ পাঠানো হয়েছে');
+  openSlipModal(booking.id);
+}
+
+function renderMailbox() {
+  state = loadState();
+  const list = document.getElementById('mailboxList');
+  list.innerHTML = '';
+
+  if (state.bookings.length === 0) {
+    list.innerHTML = `<div class="mailbox-card"><p style="color:#6b7280;">আপনার মেইল বক্সে এখনো কোনো বুকিং বা নোটিশ নেই।</p></div>`;
+    return;
+  }
+
+  state.bookings.forEach(b => {
+    const statusClass = b.status === 'approved' ? 'status-approved' : (b.status === 'rejected' ? 'status-rejected' : 'status-pending');
+    const statusText = b.status === 'approved' ? 'অনুমোদিত (Approved)' : (b.status === 'rejected' ? 'বাতিল (Rejected)' : 'অপেক্ষমান (Pending)');
+
+    const card = document.createElement('div');
+    card.className = 'mailbox-card';
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:16px; font-weight:800;">${b.eventTitle}</div>
+          <div style="font-size:12px; color:#6b7280;">বুকিং আইডি: <strong>${b.id}</strong> • কাউন্টার: <strong>${b.counterName}</strong></div>
+        </div>
+        <span class="status-pill ${statusClass}">${statusText}</span>
+      </div>
+
+      <div style="margin-top:10px; font-size:13px; color:#374151;">
+        ${b.eventType === 'tour'
+          ? `সিট: <strong>${(b.seats || []).join(', ')}</strong>`
+          : `সাইজ: <strong>${b.tshirtSize}</strong> • পরিমাণ: <strong>${b.tshirtQty}</strong> পিস`}
+        • পরিমাণ: <strong>৳${b.amount}</strong> (${b.paymentMethod}, TrxID: <strong>${b.trxId}</strong>)
+      </div>
+
+      ${b.status === 'approved' ? `
+        <div class="ticket-box">
+          <div style="font-size:14px; font-weight:900; color:var(--brand-green-dark);">অফিশিয়াল E-Ticket অনুমোদিত</div>
+          <div class="ticket-grid">
+            <div><strong>যাত্রী:</strong> ${b.passengerName}</div>
+            <div><strong>কাউন্টার:</strong> ${b.counterName}</div>
+            <div><strong>Issued Date:</strong> ${b.issuedDate || new Date().toLocaleString('bn-BD')}</div>
+            <div><strong>Issued by:</strong> ${b.issuedBy || b.counterName}</div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="openSlipModal('${b.id}')">স্লিপ / টিকিট দেখুন ও ডাউনলোড</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function openSlipModal(bookingId) {
+  state = loadState();
+  const b = state.bookings.find(x => x.id === bookingId);
+  if (!b) return;
+  currentSlipBooking = b;
+
+  const isApproved = b.status === 'approved';
+  document.getElementById('slipModalTitle').textContent = isApproved ? 'অফিশিয়াল E-Ticket' : 'বুকিং রিকোয়েস্ট স্লিপ';
+
+  document.getElementById('slipContent').innerHTML = `
+    <div style="border:1.5px solid #d1d5db; border-radius:12px; padding:16px; background:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:12px;">
+        <div>
+          <div style="font-size:17px; font-weight:900; color:#111827;">Buses of Gabtoli Zone (BGZ)</div>
+          <div style="font-size:12px; color:#6b7280;">আইডি: ${b.id} • স্ট্যাটাস: ${b.status.toUpperCase()}</div>
+        </div>
+        <div style="font-size:16px; font-weight:900; color:var(--brand-green-dark);">৳${b.amount}</div>
+      </div>
+      <div class="ticket-grid">
+        <div><strong>ইভেন্ট:</strong> ${b.eventTitle}</div>
+        <div><strong>কাউন্টার:</strong> ${b.counterName} (${b.counterPhone || ''})</div>
+        <div><strong>নাম:</strong> ${b.passengerName}</div>
+        <div><strong>ফোন:</strong> ${b.passengerPhone}</div>
+        ${b.eventType === 'tour'
+          ? `<div><strong>সিট:</strong> ${(b.seats || []).join(', ')}</div>`
+          : `<div><strong>টি-শার্ট:</strong> সাইজ ${b.tshirtSize}, ${b.tshirtQty} পিস</div>`}
+        <div><strong>পেমেন্ট:</strong> ${b.paymentMethod} • TrxID: ${b.trxId}</div>
+        <div><strong>প্রেরক ও লাস্ট ২:</strong> ${b.senderNumber} (${b.lastTwoDigit})</div>
+        <div><strong>সময়:</strong> ${b.createdAt}</div>
+        ${isApproved ? `
+          <div><strong>Issued Date:</strong> ${b.issuedDate || new Date().toLocaleString('bn-BD')}</div>
+          <div><strong>Issued by:</strong> ${b.issuedBy || b.counterName}</div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('slipModal').classList.add('open');
+}
+
+function closeSlipModal() {
+  document.getElementById('slipModal').classList.remove('open');
+}
+
+function downloadSlipPng() {
+  if (!currentSlipBooking) return;
+  const b = currentSlipBooking;
+  const canvas = document.createElement('canvas');
+  canvas.width = 720;
+  canvas.height = 460;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#00a651';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+
+  ctx.fillStyle = '#00a651';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('Buses of Gabtoli Zone (BGZ)', 36, 58);
+
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(`Booking ID: ${b.id}   |   Status: ${b.status.toUpperCase()}`, 36, 94);
+
+  ctx.font = '16px sans-serif';
+  const lines = [
+    `Event: ${b.eventTitle}`,
+    `Counter: ${b.counterName} (${b.counterPhone || ''})`,
+    `Passenger: ${b.passengerName} (${b.passengerPhone})`,
+    b.eventType === 'tour' ? `Seats: ${(b.seats || []).join(', ')}` : `T-Shirt: Size ${b.tshirtSize} x ${b.tshirtQty}`,
+    `Payment: ${b.paymentMethod} | Amount: BDT ${b.amount} | TrxID: ${b.trxId}`,
+    `Sender: ${b.senderNumber} | Last 2 Digits: ${b.lastTwoDigit}`,
+    b.status === 'approved'
+      ? `Issued Date: ${b.issuedDate || b.createdAt} | Issued by: ${b.issuedBy || b.counterName}`
+      : `Created At: ${b.createdAt}`
+  ];
+
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, 36, 136 + idx * 38);
+  });
+
+  const link = document.createElement('a');
+  link.download = `${b.id}-BGZ.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('PNG ডাউনলোড শুরু হয়েছে');
+}
+
+window.addEventListener('storage', () => {
+  renderHome();
+  if (document.getElementById('view-mailbox').style.display === 'block') {
+    renderMailbox();
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
